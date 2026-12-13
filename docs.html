@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<title>Документація WebBotNexus: об'єкт robot</title>
+<style>
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #1e1e2e; color: #cdd6f4; line-height: 1.6; }
+  a { color: #89b4fa; }
+
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: #11111b; border-bottom: 1px solid #313244; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 600; }
+  header .back { margin-left: auto; text-decoration: none; background: #313244; padding: 6px 12px; border-radius: 4px; color: #cdd6f4; font-size: 14px; white-space: nowrap; }
+  header .back:hover { filter: brightness(1.25); }
+
+  .layout { display: grid; grid-template-columns: 260px 1fr; max-width: 1280px; margin: 0 auto; }
+  nav.toc { position: sticky; top: 56px; align-self: start; height: calc(100vh - 56px); overflow: auto; padding: 20px 16px; border-right: 1px solid #313244; font-size: 14px; }
+  nav.toc h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: #a6adc8; margin: 0 0 8px; }
+  nav.toc ol { margin: 0; padding-left: 20px; }
+  nav.toc li { margin: 4px 0; }
+  nav.toc ul { margin: 0; padding-left: 16px; list-style: none; }
+  nav.toc ul li { font-size: 13px; color: #a6adc8; }
+
+  main { padding: 28px 36px 80px; min-width: 0; }
+  section { margin-bottom: 48px; }
+  h2 { font-size: 24px; margin: 0 0 12px; padding-bottom: 8px; border-bottom: 1px solid #313244; }
+  h3 { font-size: 18px; margin: 28px 0 8px; color: #89b4fa; }
+  h4 { font-size: 15px; margin: 18px 0 6px; }
+  h5 { font-size: 14px; margin: 16px 0 4px; color: #cba6f7; }
+  p, li { max-width: 80ch; }
+  code { background: #313244; padding: 1px 6px; border-radius: 4px; font-size: 90%; }
+  pre { background: #11111b; border: 1px solid #313244; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 13px; line-height: 1.5; }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  .sig { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #181825; border-left: 3px solid #89b4fa; padding: 8px 12px; border-radius: 4px; margin: 8px 0; overflow-x: auto; }
+  .note { background: #181825; border-left: 3px solid #f9e2af; padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+  .warn { background: #181825; border-left: 3px solid #f38ba8; padding: 10px 14px; border-radius: 4px; margin: 14px 0; }
+  .method { border: 1px solid #313244; border-radius: 8px; padding: 18px 20px; margin: 24px 0; background: #181825; }
+  .method h3 { margin-top: 0; }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 10px 0 18px; }
+  th, td { border: 1px solid #313244; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #181825; color: #a6adc8; font-weight: 600; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+    nav.toc { position: static; height: auto; border-right: 0; border-bottom: 1px solid #313244; }
+    main { padding: 20px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>WebBotNexus · Документація: об'єкт <code>robot</code></h1>
+  <a class="back" href="index.html">← До порталу</a>
+</header>
+
+<div class="layout">
+  <nav class="toc" aria-label="Зміст">
+    <h2>Зміст</h2>
+    <ol>
+      <li><a href="#overview">Загальні відомості</a></li>
+      <li><a href="#model">Модель робота і координати</a></li>
+      <li><a href="#api">Методи API з прикладами</a>
+        <ul>
+          <li><a href="#setJoints">setJoints</a></li>
+          <li><a href="#moveTo">moveTo</a></li>
+          <li><a href="#getJoints">getJoints</a></li>
+          <li><a href="#getTipPosition">getTipPosition</a></li>
+          <li><a href="#touchesBox">touchesBox</a></li>
+          <li><a href="#getGripperDistance">getGripperDistance</a></li>
+          <li><a href="#catch">catch</a></li>
+          <li><a href="#release">release</a></li>
+          <li><a href="#wait">wait</a></li>
+        </ul>
+      </li>
+      <li><a href="#grip">Механіка захоплення</a></li>
+      <li><a href="#log">Журнал повідомлень</a></li>
+      <li><a href="#patterns">Типові шаблони</a></li>
+      <li><a href="#mistakes">Типові помилки</a></li>
+      <li><a href="#limits">Обмеження і правила</a></li>
+      <li><a href="#troubleshooting">Усунення несправностей</a></li>
+      <li><a href="#archive">Формування ZIP-архіву</a></li>
+      <li><a href="#glossary">Глосарій</a></li>
+    </ol>
+  </nav>
+
+  <main>
+
+    <section id="overview">
+      <h2>1. Загальні відомості</h2>
+      <p>Об'єкт <code>robot</code> є програмним інтерфейсом, за допомогою якого код інтерфейсу оператора
+         керує маніпулятором у віртуальній сцені: задає положення суглобів, переміщує захоплювач,
+         захоплює і відпускає об'єкт, а також отримує поточний стан.</p>
+      <p>Об'єкт доступний у коді інтерфейсу глобально. Окремого підключення чи імпорту не потрібно.</p>
+
+      <h3>Асинхронний характер методів</h3>
+      <p>Усі методи повертають <code>Promise</code>, навіть ті, що здаються миттєвими. Код інтерфейсу виконується
+         в ізольованому середовищі, а зв'язок із моделлю відбувається через повідомлення. Результат отримують
+         за допомогою <code>await</code> у функції, оголошеній з ключовим словом <code>async</code>.</p>
+      <div class="sig">const q = await robot.getJoints();   // правильно</div>
+      <div class="warn">Оператор <code>await</code> на верхньому рівні файлу <code>script.js</code> не
+         працює, бо код виконується як звичайний скрипт. Завжди обгортайте асинхронний код у функцію.</div>
+
+      <h3>Режими роботи</h3>
+      <table>
+        <tr><th>Режим</th><th>Призначення</th><th>Можливості</th></tr>
+        <tr><td>Редактор коду</td><td>Розробка власного інтерфейсу</td><td>Редагування, запуск, завантаження ZIP-архіву, збереження чернетки до перезавантаження сторінки</td></tr>
+        <tr><td>Демонстраційні приклади</td><td>Перегляд зразків</td><td>Перегляд і автоматичний запуск; редагування, копіювання коду і завантаження архіву вимкнено</td></tr>
+      </table>
+    </section>
+
+    <section id="model">
+      <h2>2. Модель робота і координати</h2>
+      <p>Маніпулятор має три керовані координати, які називаються <b>узагальненими координатами суглобів</b>:</p>
+      <table>
+        <tr><th>Параметр</th><th>Що означає</th><th>Одиниці</th><th>Допустимий діапазон</th></tr>
+        <tr><td><code>q1</code></td><td>Поворот основи навколо вертикальної осі</td><td>радіани</td><td>від -1.5 до 1.5</td></tr>
+        <tr><td><code>q2</code></td><td>Поворот другої ланки навколо вертикальної осі</td><td>радіани</td><td>від -1.5 до 1.5</td></tr>
+        <tr><td><code>q3</code></td><td>Вертикальне переміщення захоплювача (від'ємне значення — вниз)</td><td>метри</td><td>від -0.1 до 0</td></tr>
+      </table>
+
+      <h3>Система координат</h3>
+      <ul>
+        <li>Початок координат розташовано в основі маніпулятора.</li>
+        <li>Осі <code>x</code> і <code>y</code> лежать у горизонтальній площині, вісь <code>z</code> спрямована вгору.</li>
+        <li>Відстані подаються в метрах, кути — в радіанах.</li>
+        <li>Координати кінчика захоплювача і об'єкта повертаються у світовій системі, тобто відносно основи маніпулятора.</li>
+      </ul>
+
+      <h3>Початкові параметри сцени</h3>
+      <table>
+        <tr><th>Параметр</th><th>Значення</th></tr>
+        <tr><td>Домашня конфігурація</td><td><code>(0, 0, -0.05)</code></td></tr>
+        <tr><td>Початкове положення об'єкта</td><td>центр у точці <code>(0.05; -0.525; 0.05)</code> м</td></tr>
+        <tr><td>Розмір об'єкта</td><td>куб 0.1 × 0.1 × 0.1 м</td></tr>
+        <tr><td>Допуск контакту захоплювача</td><td>2 см від поверхні об'єкта</td></tr>
+      </table>
+
+      <div class="note">Значення <code>(-1, -1, -0.09)</code> і <code>(1, 1, -0.09)</code>, які використовуються в
+         прикладах, є довідковими. Вони відповідають розташуванню об'єкта в поточній сцені. Якщо параметри
+         сцени змінюються, ці значення потрібно перевірити за допомогою <code>getTipPosition</code>.</div>
+    </section>
+
+    <section id="api">
+      <h2>3. Методи API з прикладами</h2>
+      <p>Для кожного методу наведено сигнатуру, параметри, результат, поведінку, журнал і кілька прикладів
+         від простого до складного.</p>
+
+      <div class="method" id="setJoints">
+        <h3><code>setJoints(q1, q2, q3)</code></h3>
+        <div class="sig">await robot.setJoints(q1, q2, q3)</div>
+        <h4>Призначення</h4>
+        <p>Задає цільову конфігурацію маніпулятора. Рух виконується поступово в кожному кадрі анімації,
+           тому метод не чекає завершення руху.</p>
+        <h4>Параметри</h4>
+        <table>
+          <tr><th>Параметр</th><th>Тип</th><th>Опис</th></tr>
+          <tr><td><code>q1</code>, <code>q2</code></td><td>число</td><td>кути в радіанах, діапазон [-1.5; 1.5]</td></tr>
+          <tr><td><code>q3</code></td><td>число</td><td>переміщення в метрах, діапазон [-0.1; 0]</td></tr>
+        </table>
+        <h4>Результат</h4>
+        <p><code>Promise</code> зі значенням <code>undefined</code>. Метод не чекає досягнення цілі.</p>
+        <h4>Особливості</h4>
+        <ul>
+          <li>Значення поза діапазонами обмежуються найближчим допустимим значенням.</li>
+          <li>Новий виклик <code>setJoints</code> або <code>moveTo</code> скасовує попереднє очікування
+              <code>moveTo</code>: воно завершується зі значенням <code>false</code>.</li>
+          <li>Нечислове значення призводить до помилки <i>Некоректне значення параметра</i>.</li>
+        </ul>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Одна команда</h5>
+        <pre><code>robot.setJoints(0.5, -0.3, -0.05);
+// Маніпулятор почне рухатися до (0.5; -0.3; -0.05) і не чекатиме завершення.</code></pre>
+        <h5>Приклад 2. Керування з елемента введення</h5>
+        <pre><code>const slider = document.getElementById('q1');
+slider.addEventListener('input', () => {
+  robot.setJoints(Number(slider.value), 0, -0.05);
+});</code></pre>
+        <h5>Приклад 3. Перевірка обмеження діапазону</h5>
+        <pre><code>robot.setJoints(5, 0, 1);
+// q1 буде обмежено значенням 1.5, q3 — значенням 0.
+// Фактичну конфігурацію можна перевірити після руху:
+const q = await robot.getJoints();
+console.log(q);   // наближено [1.5, 0, 0]</code></pre>
+      </div>
+
+      <div class="method" id="moveTo">
+        <h3><code>moveTo(q1, q2, q3)</code></h3>
+        <div class="sig">const ok = await robot.moveTo(q1, q2, q3)</div>
+        <h4>Призначення</h4>
+        <p>Задає цільову конфігурацію і чекає, доки маніпулятор її досягне.</p>
+        <h4>Параметри</h4>
+        <p>Такі самі, як у <code>setJoints</code>.</p>
+        <h4>Результат</h4>
+        <ul>
+          <li><code>true</code> — ціль досягнуто;</li>
+          <li><code>false</code> — рух скасовано новою командою <code>setJoints</code> або <code>moveTo</code>,
+              або скиданням сцени.</li>
+        </ul>
+        <h4>Журнал</h4>
+        <p>Після досягнення цілі виводиться положення кінчика захоплювача.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Послідовність положень</h5>
+        <pre><code>async function tour() {
+  await robot.moveTo(0, 0, -0.05);     // домашнє положення
+  await robot.moveTo(-1, -1, -0.05);   // ліва позиція
+  await robot.moveTo(1, 1, -0.05);     // права позиція
+  await robot.moveTo(0, 0, -0.05);     // повернення
+  console.log('Обхід завершено');
+}
+tour();</code></pre>
+        <h5>Приклад 2. Перевірка результату</h5>
+        <pre><code>const ok = await robot.moveTo(1, 1, -0.05);
+if (ok) {
+  console.log('Ціль досягнуто');
+} else {
+  console.log('Рух скасовано або перервано');
+}</code></pre>
+        <h5>Приклад 3. Скасування руху новою командою</h5>
+        <pre><code>// Перший рух буде перервано, бо одразу після нього запускається інший
+const first = robot.moveTo(1, 1, -0.05);
+robot.moveTo(-1, -1, -0.05);
+
+console.log(await first);   // false: перший рух скасовано</code></pre>
+      </div>
+
+      <div class="method" id="getJoints">
+        <h3><code>getJoints()</code></h3>
+        <div class="sig">const q = await robot.getJoints()</div>
+        <h4>Призначення</h4>
+        <p>Повертає поточну (фактичну) конфігурацію маніпулятора, а не ціль.</p>
+        <h4>Результат</h4>
+        <p>Масив <code>[q1, q2, q3]</code>, кожне значення округлено до 3 знаків після коми.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Вивід значень</h5>
+        <pre><code>const [q1, q2, q3] = await robot.getJoints();
+console.log('q1 =', q1, 'q2 =', q2, 'q3 =', q3);</code></pre>
+        <h5>Приклад 2. Очікування досягнення цілі без moveTo</h5>
+        <pre><code>async function waitUntilReached(target, tol = 0.01) {
+  while (true) {
+    const q = await robot.getJoints();
+    const close = q.every((v, i) =&gt; Math.abs(v - target[i]) &lt; tol);
+    if (close) return true;
+    await robot.wait(50);
+  }
+}
+
+robot.setJoints(0.5, 0.5, -0.05);
+await waitUntilReached([0.5, 0.5, -0.05]);
+console.log('Маніпулятор досяг цілі');</code></pre>
+        <h5>Приклад 3. Оновлення панелі стану</h5>
+        <pre><code>setInterval(async () => {
+  const q = await robot.getJoints();
+  document.getElementById('state').textContent =
+    'q1 = ' + q[0] + '\nq2 = ' + q[1] + '\nq3 = ' + q[2];
+}, 100);</code></pre>
+      </div>
+
+      <div class="method" id="getTipPosition">
+        <h3><code>getTipPosition()</code></h3>
+        <div class="sig">const p = await robot.getTipPosition()</div>
+        <h4>Призначення</h4>
+        <p>Повертає координати кінчика захоплювача у світовій системі координат.</p>
+        <h4>Результат</h4>
+        <p>Масив <code>[x, y, z]</code> у метрах, округлений до 3 знаків після коми.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Вивід координат</h5>
+        <pre><code>const [x, y, z] = await robot.getTipPosition();
+console.log('Кінчик: x=' + x + ' y=' + y + ' z=' + z);</code></pre>
+        <h5>Приклад 2. Відстань у горизонтальній площині до центру об'єкта</h5>
+        <pre><code>const [x, y] = await robot.getTipPosition();
+const dx = x - 0.05;
+const dy = y - (-0.525);
+console.log('Горизонтальна відстань до об\'єкта:', Math.hypot(dx, dy).toFixed(3), 'м');</code></pre>
+        <h5>Приклад 3. Перевірка висоти перед відпусканням</h5>
+        <pre><code>const [, , z] = await robot.getTipPosition();
+if (z &gt; 0.15) {
+  console.log('Кінчик занадто високо для відпускання');
+} else {
+  await robot.release();
+}</code></pre>
+      </div>
+
+      <div class="method" id="touchesBox">
+        <h3><code>touchesBox()</code></h3>
+        <div class="sig">const yes = await robot.touchesBox()</div>
+        <h4>Призначення</h4>
+        <p>Перевіряє, чи має захоплювач контакт з об'єктом.</p>
+        <h4>Результат</h4>
+        <p><code>true</code>, якщо відстань від кінчика до поверхні об'єкта не більша за 2 см; інакше <code>false</code>.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Просте повідомлення</h5>
+        <pre><code>if (await robot.touchesBox()) {
+  console.log('Контакт є');
+} else {
+  console.log('Контакту немає');
+}</code></pre>
+        <h5>Приклад 2. Індикатор на інтерфейсі</h5>
+        <pre><code>const lamp = document.getElementById('lamp');
+
+setInterval(async () => {
+  const touching = await robot.touchesBox();
+  lamp.textContent = touching ? 'Контакт' : 'Немає контакту';
+  lamp.style.background = touching ? '#a6e3a1' : '#f38ba8';
+}, 100);</code></pre>
+        <h5>Приклад 3. Перевірка перед захопленням</h5>
+        <pre><code>async function tryCatch() {
+  if (!(await robot.touchesBox())) {
+    console.log('Спочатку наблизьте захоплювач до об\'єкта');
+    return false;
+  }
+  return robot.catch();
+}</code></pre>
+      </div>
+
+      <div class="method" id="getGripperDistance">
+        <h3><code>getGripperDistance()</code></h3>
+        <div class="sig">const d = await robot.getGripperDistance()</div>
+        <h4>Призначення</h4>
+        <p>Повертає відстань від кінчика захоплювача до поверхні об'єкта.</p>
+        <h4>Результат</h4>
+        <p>Число в метрах, округлене до 4 знаків після коми. Значення <code>0</code> означає, що кінчик
+           знаходиться на поверхні або всередині об'єкта.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Вивід відстані</h5>
+        <pre><code>const d = await robot.getGripperDistance();
+console.log('Відстань до об\'єкта:', d, 'м');</code></pre>
+        <h5>Приклад 2. Калібрування позиції</h5>
+        <pre><code>// Перевіряємо, наскільки близько можна підвести захоплювач до об'єкта
+await robot.moveTo(-1, -1, -0.09);
+const d = await robot.getGripperDistance();
+console.log('Відстань у позиції біля об\'єкта:', d, 'м');
+if (d &gt; 0.02) {
+  console.log('Позицію потрібно скоригувати');
+}</code></pre>
+        <h5>Приклад 3. Пошук позиції з ручною корекцією</h5>
+        <pre><code>// Спуск по q3, поки відстань не стане допустимою
+let q3 = -0.05;
+robot.setJoints(-1, -1, q3);
+await robot.wait(500);
+
+while ((await robot.getGripperDistance()) &gt; 0.02 &amp;&amp; q3 &gt; -0.1) {
+  q3 -= 0.005;
+  await robot.moveTo(-1, -1, q3);
+}
+console.log('Остаточна відстань:', await robot.getGripperDistance(), 'м');</code></pre>
+      </div>
+
+      <div class="method" id="catch">
+        <h3><code>catch()</code></h3>
+        <div class="sig">const ok = await robot.catch()</div>
+        <h4>Призначення</h4>
+        <p>Захоплює об'єкт, якщо є контакт.</p>
+        <h4>Результат</h4>
+        <p><code>true</code> — об'єкт захоплено; <code>false</code> — захоплення не виконано.</p>
+        <h4>Умови успіху</h4>
+        <p>Об'єкт не захоплений, і відстань до нього не перевищує 2 см.</p>
+        <h4>Журнал</h4>
+        <ul>
+          <li>успіх: координати захоплювача і координати об'єкта;</li>
+          <li>помилка: <i>об'єкт уже захоплено</i> або <i>відсутній контакт з об'єктом</i> з відстанню в сантиметрах.</li>
+        </ul>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Базове захоплення</h5>
+        <pre><code>await robot.moveTo(-1, -1, -0.09);
+if (await robot.catch()) {
+  console.log('Об\'єкт захоплено');
+}</code></pre>
+        <h5>Приклад 2. Кілька спроб із невеликим зміщенням</h5>
+        <pre><code>async function catchWithRetry(attempts = 3) {
+  await robot.moveTo(-1, -1, -0.09);
+  for (let i = 0; i &lt; attempts; i++) {
+    if (await robot.catch()) return true;
+    // Невелике піднесення і повторне опускання
+    await robot.moveTo(-1, -1, -0.07);
+    await robot.moveTo(-1, -1, -0.09);
+  }
+  return false;
+}
+
+if (!(await catchWithRetry())) {
+  console.log('Не вдалося захопити після кількох спроб');
+}</code></pre>
+        <h5>Приклад 3. Кнопка з блокуванням повторного натискання</h5>
+        <pre><code>const btn = document.getElementById('catch');
+let busy = false;
+
+btn.addEventListener('click', async () => {
+  if (busy) return;
+  busy = true;
+  btn.disabled = true;
+  await robot.catch();
+  btn.disabled = false;
+  busy = false;
+});</code></pre>
+      </div>
+
+      <div class="method" id="release">
+        <h3><code>release()</code></h3>
+        <div class="sig">const ok = await robot.release()</div>
+        <h4>Призначення</h4>
+        <p>Відпускає захоплений об'єкт. Об'єкт залишається в точці, де його відпустили.</p>
+        <h4>Результат</h4>
+        <p><code>true</code> — об'єкт відпущено; <code>false</code> — відпускання не виконано.</p>
+        <h4>Умови успіху</h4>
+        <p>Об'єкт захоплено, і контакт із захоплювачем зберігається.</p>
+        <h4>Журнал</h4>
+        <p>Координати об'єкта в місці відпускання і координати захоплювача.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Відпускання в протилежній точці</h5>
+        <pre><code>await robot.moveTo(1, 1, -0.05);
+await robot.moveTo(1, 1, -0.09);
+await robot.release();</code></pre>
+        <h5>Приклад 2. Відпускання з перевіркою результату</h5>
+        <pre><code>const ok = await robot.release();
+if (!ok) {
+  console.log('Об\'єкт не відпущено. Перевірте, чи його захоплено.');
+}</code></pre>
+        <h5>Приклад 3. Відпускання після підняття на безпечну висоту</h5>
+        <pre><code>// Спершу піднімаємо, щоб не зачепити інші елементи сцени
+await robot.moveTo(1, 1, -0.05);
+await robot.wait(200);
+await robot.release();
+await robot.moveTo(0, 0, -0.05);</code></pre>
+      </div>
+
+      <div class="method" id="wait">
+        <h3><code>wait(ms)</code></h3>
+        <div class="sig">await robot.wait(ms)</div>
+        <h4>Призначення</h4>
+        <p>Пауза виконання коду інтерфейсу на вказану кількість мілісекунд. Маніпулятор продовжує рух під час паузи.</p>
+        <h4>Результат</h4>
+        <p><code>Promise</code> зі значенням <code>undefined</code> після завершення паузи.</p>
+        <h4>Приклади</h4>
+        <h5>Приклад 1. Пауза між діями</h5>
+        <pre><code>await robot.moveTo(-1, -1, -0.09);
+await robot.wait(500);            // дати час на стабілізацію
+await robot.catch();</code></pre>
+        <h5>Приклад 2. Повільна демонстрація положень</h5>
+        <pre><code>const points = [[0, 0, -0.05], [1, 0, -0.05], [0, 1, -0.05]];
+for (const [a, b, c] of points) {
+  await robot.moveTo(a, b, c);
+  await robot.wait(1000);         // показувати кожне положення секунду
+}</code></pre>
+        <h5>Приклад 3. Тайм-аут на рух</h5>
+        <pre><code>const result = await Promise.race([
+  robot.moveTo(1, 1, -0.05),
+  robot.wait(5000).then(() =&gt; 'timeout'),
+]);
+
+if (result === 'timeout') {
+  console.log('Рух займає більше 5 секунд');
+}</code></pre>
+      </div>
+    </section>
+
+    <section id="grip">
+      <h2>4. Механіка захоплення</h2>
+      <ol>
+        <li>Маніпулятор переміщується в положення, у якому кінчик захоплювача знаходиться поблизу об'єкта.</li>
+        <li>Викликається <code>catch()</code>. Система обчислює відстань від кінчика до поверхні об'єкта.</li>
+        <li>Якщо відстань не більша за 2 см, об'єкт прикріплюється до маніпулятора і рухається разом із ним.</li>
+        <li>Викликається <code>release()</code>. Об'єкт відв'язується і залишається на місці.</li>
+      </ol>
+      <div class="note">Захоплення доступне лише тоді, коли маніпулятор повністю досяг положення. Якщо викликати
+         <code>catch()</code> під час руху, відстань може бути більшою за допуск.</div>
+      <div class="warn">Під час переміщення захопленого об'єкта відстань до нього не змінюється. Якщо маніпулятор
+         переміщується занадто швидко, можлива втрата контакту. Використовуйте <code>moveTo</code> і чекайте його
+         завершення перед викликом наступної команди.</div>
+    </section>
+
+    <section id="log">
+      <h2>5. Журнал повідомлень</h2>
+      <p>Журнал розташований внизу сторінки і відображає результати виконання методів, помилки та службові події.
+         Кожне повідомлення має позначку часу у форматі <code>[ГГ:ХХ:СС]</code>. Журнал відкривається автоматично
+         при першій помилці, а біля його назви відображається лічильник помилок.</p>
+      <table>
+        <tr><th>Повідомлення</th><th>Тип</th><th>Коли з'являється</th></tr>
+        <tr><td>Інтерфейс запущено</td><td>звичайне</td><td>Під час запуску коду інтерфейсу</td></tr>
+        <tr><td>Переміщення завершено. Координати захоплювача: (x; y; z) м</td><td>звичайне</td><td>Після досягнення цілі методом <code>moveTo</code></td></tr>
+        <tr><td>Об'єкт захоплено. Координати захоплювача: … м; координати об'єкта: … м</td><td>звичайне</td><td>Після успішного <code>catch()</code></td></tr>
+        <tr><td>Об'єкт відпущено. Координати об'єкта: … м; координати захоплювача: … м</td><td>звичайне</td><td>Після успішного <code>release()</code></td></tr>
+        <tr><td>Захоплення не виконано: відсутній контакт з об'єктом (відстань … см)</td><td>помилка</td><td><code>catch()</code> без контакту</td></tr>
+        <tr><td>Захоплення не виконано: об'єкт уже захоплено</td><td>помилка</td><td>Повторний <code>catch()</code></td></tr>
+        <tr><td>Відпускання не виконано: об'єкт не захоплено</td><td>помилка</td><td><code>release()</code> без захоплення</td></tr>
+        <tr><td>Відпускання не виконано: втрачено контакт з об'єктом</td><td>помилка</td><td><code>release()</code> після втрати контакту</td></tr>
+        <tr><td>Помилка виконання: …</td><td>помилка</td><td>Необроблена помилка в коді інтерфейсу</td></tr>
+        <tr><td>Необроблена помилка: …</td><td>помилка</td><td>Відхилений <code>Promise</code> без обробки</td></tr>
+      </table>
+      <p>Виведення з <code>console.log</code> і <code>console.error</code> у коді інтерфейсу також потрапляє в журнал.</p>
+    </section>
+
+    <section id="patterns">
+      <h2>6. Типові шаблони</h2>
+
+      <h3>Шаблон 1. Послідовність дій з перевіркою</h3>
+      <pre><code>async function sequence() {
+  const steps = [
+    () =&gt; robot.moveTo(-1, -1, -0.05),
+    () =&gt; robot.moveTo(-1, -1, -0.09),
+    () =&gt; robot.catch(),
+  ];
+
+  for (const step of steps) {
+    const result = await step();
+    if (result === false) {
+      console.log('Крок завершився невдало, послідовність зупинено');
+      return;
+    }
+  }
+  console.log('Послідовність виконано');
+}</code></pre>
+
+      <h3>Шаблон 2. Заблоковані кнопки на час руху</h3>
+      <pre><code>const buttons = document.querySelectorAll('button[data-pose]');
+
+async function goTo(btn) {
+  const [a, b, c] = btn.dataset.pose.split(',').map(Number);
+  buttons.forEach((b) =&gt; (b.disabled = true));
+  await robot.moveTo(a, b, c);
+  buttons.forEach((b) =&gt; (b.disabled = false));
+}
+
+buttons.forEach((btn) =&gt; btn.addEventListener('click', () =&gt; goTo(btn)));</code></pre>
+
+      <h3>Шаблон 3. Журнал дій з позначкою часу</h3>
+      <pre><code>function journal(text) {
+  const li = document.createElement('li');
+  li.textContent = new Date().toLocaleTimeString() + ' — ' + text;
+  document.getElementById('journal').prepend(li);
+}
+
+document.getElementById('catch').addEventListener('click', async () => {
+  const ok = await robot.catch();
+  journal(ok ? 'Коробку захоплено' : 'Захоплення не вдалося');
+});</code></pre>
+    </section>
+
+    <section id="mistakes">
+      <h2>7. Типові помилки</h2>
+
+      <h3>Помилка 1. Пропущений await</h3>
+      <pre><code>// Неправильно: значення ще не отримано, у перевірці буде Promise
+if (robot.catch()) { console.log('Захоплено'); }
+
+// Правильно
+if (await robot.catch()) { console.log('Захоплено'); }</code></pre>
+
+      <h3>Помилка 2. Очікування без функції async</h3>
+      <pre><code>// Неправильно: await у звичайній функції
+function tour() {
+  await robot.moveTo(1, 1, -0.05);   // SyntaxError
+}
+
+// Правильно
+async function tour() {
+  await robot.moveTo(1, 1, -0.05);
+}</code></pre>
+
+      <h3>Помилка 3. Захоплення під час руху</h3>
+      <pre><code>// Неправильно: маніпулятор ще не досяг позиції
+robot.moveTo(-1, -1, -0.09);
+await robot.catch();   // ймовірно, без контакту
+
+// Правильно
+await robot.moveTo(-1, -1, -0.09);
+await robot.catch();</code></pre>
+
+      <h3>Помилка 4. Очікування значення setJoints</h3>
+      <pre><code>// Неправильно: setJoints не чекає досягнення цілі
+robot.setJoints(1, 1, -0.05);
+const q = await robot.getJoints();   // q ще не відповідає цілі
+
+// Правильно
+await robot.moveTo(1, 1, -0.05);
+const q2 = await robot.getJoints();</code></pre>
+    </section>
+
+    <section id="limits">
+      <h2>8. Обмеження і правила</h2>
+      <ul>
+        <li>Усі методи асинхронні. Значення завжди отримуються через <code>await</code> у функції <code>async</code>.</li>
+        <li>Оператор <code>await</code> на верхньому рівні <code>script.js</code> не застосовується.</li>
+        <li>Код інтерфейсу не має доступу до сторінки порталу, сховища браузера і мережі порталу. Він взаємодіє з
+            маніпулятором лише через об'єкт <code>robot</code>.</li>
+        <li>Значення q1, q2, q3 обмежуються діапазонами, тому фізично недосяжні положення не виконуються.</li>
+        <li>Захоплення і відпускання потребують контакту, тому їх слід викликати після повного досягнення цільової позиції.</li>
+        <li>Скидання сцени (кнопка «Скинути стан сцени» або запуск коду) повертає маніпулятор у домашню позицію
+            і повертає об'єкт у початкове положення.</li>
+      </ul>
+    </section>
+
+    <section id="troubleshooting">
+      <h2>9. Усунення несправностей</h2>
+      <table>
+        <tr><th>Симптом</th><th>Ймовірна причина</th><th>Що зробити</th></tr>
+        <tr><td><code>robot is not defined</code></td><td>Код виконується поза інтерфейсом порталу або сторінка не завантажилася</td><td>Перевірте, що код запущено в інтерфейсі, і оновіть сторінку</td></tr>
+        <tr><td>Маніпулятор не рухається</td><td>Забутий <code>await</code> або значення поза діапазоном</td><td>Перевірте значення параметрів і журнал помилок</td></tr>
+        <tr><td>Захоплення завжди невдале</td><td>Маніпулятор не досяг позиції або кінчик далеко від об'єкта</td><td>Використовуйте <code>moveTo</code> і перевірте <code>getGripperDistance()</code></td></tr>
+        <tr><td>SyntaxError при запуску</td><td>Помилка в коді <code>script.js</code> або <code>await</code> на верхньому рівні</td><td>Перевірте код і обгорніть асинхронні дії в функцію <code>async</code></td></tr>
+        <tr><td>Сцена не відображається</td><td>Бібліотеки з CDN не завантажилися</td><td>Перевірте підключення до Інтернету та оновіть сторінку</td></tr>
+      </table>
+    </section>
+
+    <section id="archive">
+      <h2>10. Формування ZIP-архіву</h2>
+      <p>Кнопка «Завантажити проєкт (ZIP)» у режимі «Редактор коду» формує архів з такими файлами:</p>
+      <table>
+        <tr><th>Файл</th><th>Призначення</th><th>Редагується</th></tr>
+        <tr><td><code>index.html</code></td><td>Розмітка інтерфейсу</td><td>Так, через редактор</td></tr>
+        <tr><td><code>style.css</code></td><td>Стилі інтерфейсу</td><td>Так</td></tr>
+        <tr><td><code>script.js</code></td><td>Логіка інтерфейсу</td><td>Так</td></tr>
+        <tr><td><code>scene.js</code></td><td>Сцена симуляції</td><td>Ні</td></tr>
+        <tr><td><code>robot.js</code></td><td>Об'єкт <code>robot</code></td><td>Ні</td></tr>
+        <tr><td><code>README.txt</code></td><td>Короткий опис проєкту</td><td>Ні</td></tr>
+      </table>
+      <p>Щоб відкрити архів, розпакуйте його і двічі клацніть <code>index.html</code>. Для роботи сцени потрібен доступ
+         до Інтернету, оскільки бібліотеки завантажуються з CDN.</p>
+    </section>
+
+    <section id="glossary">
+      <h2>11. Глосарій</h2>
+      <table>
+        <tr><th>Термін</th><th>Значення</th></tr>
+        <tr><td>Узагальнені координати</td><td>Набір параметрів (q1, q2, q3), що однозначно визначає конфігурацію маніпулятора</td></tr>
+        <tr><td>Кінчик захоплювача</td><td>Точка, відносно якої визначається контакт з об'єктом</td></tr>
+        <tr><td>Допуск контакту</td><td>Максимальна відстань (2 см), за якої вважається, що захоплювач торкається об'єкта</td></tr>
+        <tr><td>Promise</td><td>Об'єкт, що представляє результат асинхронної операції</td></tr>
+        <tr><td>Ізольований iframe</td><td>Вбудоване вікно, в якому виконується код інтерфейсу без доступу до порталу</td></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

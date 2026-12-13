@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="WebBotNexus: навчальний портал з веб-технологій у робототехніці.">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<title>WebBotNexus — веб-технології в робототехніці</title>
+
+<!-- Редактор коду (CodeMirror) -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/theme/material-darker.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <h1>
+    <img class="logo" src="assets/logo.svg" alt="" width="34" height="34">
+    <span class="brand">WebBotNexus</span>
+    <span class="subtitle">Веб-технології в робототехніці</span>
+  </h1>
+  <nav class="mode-switch" aria-label="Режим роботи">
+    <button class="mode-btn active" type="button" data-mode="editor" aria-pressed="true">Редактор коду</button>
+    <button class="mode-btn" type="button" data-mode="examples" aria-pressed="false">Демонстраційні приклади</button>
+  </nav>
+  <select id="lesson" aria-label="Демонстраційний приклад" hidden></select>
+  <a class="docs-link" href="docs.html" target="_blank" rel="noopener">Документація »</a>
+</header>
+
+<main>
+  <section class="panel" id="sceneBox">
+    <div class="panel-title panel-head">
+      <span>Сцена симуляції робота</span>
+      <button type="button" id="reset-scene">↺ Скинути стан сцени</button>
+    </div>
+    <div class="fill">
+      <canvas id="scene"></canvas>
+    </div>
+  </section>
+
+  <section class="panel" id="previewBox">
+    <div class="panel-title">Інтерфейс керування роботом</div>
+    <iframe id="preview" title="Інтерфейс керування роботом" sandbox="allow-scripts"></iframe>
+  </section>
+
+  <section class="panel" id="editorBox">
+    <div class="task" id="task"></div>
+    <div class="tabs">
+      <button class="tab active" type="button" data-tab="html">HTML</button>
+      <button class="tab" type="button" data-tab="css">CSS</button>
+      <button class="tab" type="button" data-tab="js">JavaScript</button>
+      <span class="spacer"></span>
+      <span class="readonly-badge" id="readonly-badge" hidden>Режим перегляду</span>
+      <button type="button" id="download" title="Сформувати проєкт у вигляді ZIP-архіву">⬇ Завантажити проєкт (ZIP)</button>
+      <button type="button" class="primary" id="run">▶ Виконати (Ctrl+Enter)</button>
+    </div>
+    <div class="editor-area">
+      <div class="ed-wrap active" data-tab="html"><textarea id="ed-html"></textarea></div>
+      <div class="ed-wrap" data-tab="css"><textarea id="ed-css"></textarea></div>
+      <div class="ed-wrap" data-tab="js"><textarea id="ed-js"></textarea></div>
+    </div>
+    <div class="panel-title collapsible" id="console-toggle" role="button" tabindex="0" aria-expanded="false">▸ ≡ Журнал повідомлень</div>
+    <div id="console" class="collapsed"></div>
+  </section>
+</main>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

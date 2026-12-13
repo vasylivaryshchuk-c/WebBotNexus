@@ -1,0 +1,313 @@
+* { box-sizing: border-box; }
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: #1e1e2e;
+  color: #cdd6f4;
+}
+
+body { display: flex; flex-direction: column; }
+
+/* Шапка */
+header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  background: #11111b;
+  flex-wrap: wrap;
+}
+
+header h1 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 16px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.logo { width: 34px; height: 34px; flex-shrink: 0; }
+
+.docs-link {
+  margin-left: auto;
+  padding: 6px 12px;
+  border-radius: 4px;
+  background: #313244;
+  color: #cdd6f4;
+  font-size: 14px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+/* Кнопки і поля */
+select,
+button {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: #313244;
+  color: #cdd6f4;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+select[hidden],
+button[hidden] { display: none; }
+
+select:hover,
+button:hover,
+.docs-link:hover { filter: brightness(1.25); }
+
+button:focus-visible,
+select:focus-visible,
+.docs-link:focus-visible,
+.collapsible:focus-visible { outline: 2px solid #89b4fa; outline-offset: 2px; }
+
+button.primary { background: #40a02b; color: #fff; }
+
+.mode-switch {
+  display: flex;
+  gap: 4px;
+  padding: 3px;
+  border-radius: 6px;
+  background: #181825;
+}
+
+.mode-btn { background: transparent; }
+.mode-btn.active { background: #89b4fa; color: #1e1e2e; }
+
+/* Розмітка */
+main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #181825;
+}
+
+.panel-title {
+  padding: 4px 10px;
+  background: #11111b;
+  color: #a6adc8;
+  font-size: 13px;
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.panel-head button { padding: 2px 10px; font-size: 12px; }
+
+#sceneBox   { grid-column: 1; grid-row: 1; }
+#previewBox { grid-column: 1; grid-row: 2; }
+#editorBox  { grid-column: 2; grid-row: 1 / span 2; }
+
+.fill { position: relative; flex: 1; min-height: 0; }
+
+#scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+#preview {
+  flex: 1;
+  width: 100%;
+  border: 0;
+  background: #fff;
+}
+
+/* Опис завдання */
+.task {
+  max-height: 35%;
+  overflow: auto;
+  padding: 8px 12px;
+  border-bottom: 1px solid #313244;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.task h3 { margin: 4px 0 8px; font-size: 16px; }
+.task h4 { margin: 10px 0 4px; }
+
+.task code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #313244;
+  word-break: break-word;
+}
+
+.task .req {
+  margin: 8px 0;
+  padding: 6px 10px;
+  border-left: 3px solid #89b4fa;
+  background: #1e1e2e;
+}
+
+/* Вкладки редактора */
+.tabs {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  background: #11111b;
+}
+
+.tab { background: #1e1e2e; }
+.tab.active { background: #89b4fa; color: #1e1e2e; }
+.tabs .spacer { flex: 1; }
+
+.readonly-badge {
+  padding: 0 6px;
+  color: #f9e2af;
+  font-size: 12px;
+}
+
+#download,
+#run { margin-left: 8px; }
+
+.editor-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.ed-wrap {
+  display: none;
+  position: absolute;
+  inset: 0;
+}
+
+.ed-wrap.active { display: block; }
+
+/* Журнал повідомлень */
+.collapsible {
+  cursor: pointer;
+  user-select: none;
+}
+
+.collapsible:hover { color: #cdd6f4; }
+
+.err-badge {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 0 7px;
+  border-radius: 9px;
+  background: #f38ba8;
+  color: #1e1e2e;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+#console {
+  height: 120px;
+  overflow: auto;
+  padding: 6px;
+  background: #11111b;
+  font: 13px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+#console.collapsed { display: none; }
+#console div { margin-bottom: 2px; }
+#console .ts { color: #a6adc8; }
+#console .error { color: #f38ba8; }
+
+/* Підказки CodeMirror */
+.CodeMirror-hints {
+  border: 1px solid #313244;
+  background: #181825;
+  font-size: 13px;
+}
+
+.CodeMirror-hint { color: #cdd6f4; }
+.CodeMirror-hint-active { background: #89b4fa; color: #1e1e2e; }
+
+/* Назва проєкту і підзаголовок у шапці */
+.brand {
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.subtitle {
+  color: #a6adc8;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* Адаптивність: панелі в один стовпець на планшетах і телефонах */
+@media (max-width: 900px) {
+  html,
+  body {
+    height: auto;
+    min-height: 100%;
+  }
+
+  body { min-height: 100vh; }
+
+  header { padding: 8px; gap: 8px; }
+  header h1 { flex: 1 1 100%; margin: 0; font-size: 17px; }
+  .mode-switch { flex: 1 1 100%; }
+  .mode-btn { flex: 1; }
+  header select { flex: 1 1 100%; }
+  .docs-link { margin-left: 0; flex: 1 1 100%; text-align: center; }
+
+  main {
+    display: flex;
+    flex-direction: column;
+    overflow: visible;
+  }
+
+  #sceneBox,
+  #previewBox {
+    flex: none;
+    height: 60vh;
+    min-height: 320px;
+  }
+
+  #editorBox { flex: none; height: auto; }
+  .task { max-height: none; }
+  .editor-area { flex: none; height: 55vh; min-height: 300px; }
+  .tabs { flex-wrap: wrap; }
+  .tabs .spacer { display: none; }
+  #download,
+  #run { flex: 1 1 auto; margin-left: 0; }
+}
+
+@media (max-width: 520px) {
+  header h1 { font-size: 15px; }
+  .logo { width: 28px; height: 28px; }
+  .subtitle { font-size: 13px; }
+  button,
+  select { min-height: 36px; padding: 8px 10px; font-size: 13px; }
+  .tabs button { flex: 1 1 auto; }
+  .panel-head { flex-wrap: wrap; }
+  #sceneBox,
+  #previewBox { min-height: 280px; }
+  .editor-area { min-height: 260px; }
+  .task { font-size: 13px; }
+}
+
+@media (min-width: 1800px) {
+  main { width: 100%; max-width: 1800px; margin: 0 auto; }
+}
